@@ -73,6 +73,13 @@ Il utilise les emprunts de l'heure précédente, que la source publie avec envir
 retard : c'est une évaluation sur le passé, pas encore un service en direct. Les détails figurent
 dans [`docs/feasibility.md`](docs/feasibility.md).
 
+### Toutes les stations
+
+Un seul modèle prévoit les 267 stations, avec les jours fériés, les vacances scolaires et la saison.
+Sur le même test final, il fait **24 % d'erreur en moins** que la semaine précédente et 16 % en moins
+que la moyenne de quatre semaines. Réappris chaque mois, il bat les deux références sur les douze
+derniers mois. Méthode, tableaux et limites : [`docs/network.md`](docs/network.md).
+
 ## Sources et provenance
 
 - Emprunts historiques : [data.gouv.fr — Emprunts V'Lille](https://www.data.gouv.fr/datasets/ilevia-emprunts-vlille), ressource OGC API Features MEL.
