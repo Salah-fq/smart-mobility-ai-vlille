@@ -90,6 +90,52 @@ Ces chiffres prouvent le fonctionnement de bout en bout, pas une performance fin
 couvre que 22 jours et le test 78 heures. Le mode enrichi ne doit être utilisé en prévision
 réelle que si les emprunts récents requis sont effectivement disponibles.
 
+## Deuxième parcours : 19 mois
+
+Le 31/12/2026, les 5 314 840 emprunts annoncés par l'API ont été reçus, sans doublon ; 8 488 ont
+une durée négative ou supérieure à 24 heures et sont écartés. Le dataset contient 140 710
+heures-stations pour les dix mêmes stations. Version : `205d9f434d96b270`.
+
+Stations, réglages, découpage et références ont été fixés avant de voir les scores. Test final du
+18/08/2026 au 15/11/2026, 5,64 emprunts par heure en moyenne :
+
+| Modèle | MAE | RMSE |
+|---|---:|---:|
+| Baseline semaine précédente | 3,353 | 5,033 |
+| Moyenne des 4 dernières semaines | 3,086 | 4,557 |
+| Random Forest calendrier | 2,777 | 4,035 |
+| HistGradientBoosting calendrier | 2,683 | 3,868 |
+| Random Forest enrichi | 2,431 | 3,485 |
+| HistGradientBoosting enrichi | **2,359** | 3,391 |
+
+HistGradientBoosting enrichi est aussi le meilleur en validation (1,997). Sur les 20 800
+heures-stations que tous savent prévoir, son erreur est inférieure de 30 % à la semaine précédente
+(intervalle à 95 % : 25 à 34 %) et de 23 % à la moyenne de quatre semaines (17 à 28 %), par bootstrap
+sur les 13 semaines.
+
+### Mois par mois
+
+Modèle réappris sur tout le passé, puis testé sur le mois suivant. MAE en emprunts/heure ; le gain
+compare le modèle enrichi à la moyenne de quatre semaines.
+
+| Mois | Semaine préc. | Moy. 4 sem. | Calendrier | Enrichi | Gain |
+|---|---:|---:|---:|---:|---:|
+| 2025-11 | 3,40 | 2,85 | 2,50 | **2,43** | 15 % |
+| 2025-12 | 3,14 | 2,82 | 2,71 | **2,06** | 27 % |
+| 2026-01 | 2,67 | 2,70 | 2,67 | **1,99** | 26 % |
+| 2026-02 | 2,69 | 2,34 | 2,24 | **2,02** | 14 % |
+| 2026-03 | 3,39 | 2,75 | 2,66 | **2,42** | 12 % |
+| 2026-04 | 3,18 | 2,79 | 2,47 | **2,31** | 17 % |
+| 2026-05 | 3,14 | 2,60 | 2,49 | **2,29** | 12 % |
+| 2026-06 | 2,90 | 2,29 | 2,23 | **2,15** | 6 % |
+| 2026-07 | 2,61 | 2,23 | 2,00 | **1,95** | 13 % |
+| 2026-08 | 2,15 | 1,90 | 1,75 | **1,66** | 12 % |
+| 2026-09 | 3,60 | 3,37 | 2,90 | **2,52** | 25 % |
+| 2026-10 | 3,55 | 3,29 | 2,80 | **2,41** | 27 % |
+
+Le gain est faible quand la demande est régulière, comme en juin, et fort quand elle change, comme
+en décembre et en janvier. Les mois d'août à octobre 2026 recouvrent en partie le test final.
+
 ## Hypothèses et obstacles
 
 - L'ordre par défaut de l'API semble chronologique dans les échantillons, mais il ne constitue pas

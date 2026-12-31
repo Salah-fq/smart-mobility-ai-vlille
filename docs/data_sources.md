@@ -12,8 +12,14 @@
 - Limites : fréquence catalogue non renseignée, erreurs de durée possibles, pas de géométrie sur les
   emprunts, ordre de résultats à ne pas considérer comme contrat.
 
-Le test a confirmé les champs utilisés par le code. Les heures portent un suffixe `Z` et sont donc
-interprétées en UTC avant conversion vers `Europe/Paris`.
+Le test a confirmé les champs utilisés par le code.
+
+**Les heures sont locales, malgré leur suffixe `Z`.** Trois indices le montrent sur l'historique
+complet : aucun emprunt entre 2 h et 3 h le 29/03/2026, heure supprimée par le passage à l'heure
+d'été ; une pointe du matin à 8 h en juillet comme en novembre ; un changement d'heure invisible
+dans les profils horaires. Le code ignore donc le suffixe et convertit depuis `Europe/Paris`.
+Jusqu'au 31/12/2026, il lisait ces heures en UTC : elles étaient décalées d'une ou deux heures
+par rapport à la météo et dans l'application.
 
 ## Disponibilité V'Lille
 
@@ -35,7 +41,7 @@ progressivement un historique local.
 - Prévision : <https://open-meteo.com/en/docs>
 - Coordonnées du projet : 50.6292, 3.0573 (Lille).
 - Variables : `temperature_2m`, `precipitation`, `wind_speed_10m` horaires.
-- Fuseau demandé : `Europe/Paris`.
+- Fuseau demandé : UTC, pour éviter les heures doublées aux changements d'heure.
 
 Les réponses brutes historiques sont mises en cache avec date de récupération et étiquette
 « historique réanalysé ». Une prévision courante est toujours étiquetée séparément.

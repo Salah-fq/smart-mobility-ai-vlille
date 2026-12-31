@@ -8,11 +8,12 @@ nombre de vélos disponibles dans une heure.
 
 ## Construction
 
-1. Les timestamps source sont parsés en UTC puis convertis en `Europe/Paris` pour le calendrier.
+1. Les heures de la source, locales malgré leur suffixe `Z`, sont converties en UTC.
 2. Les lignes sans départ exploitable, les doublons et les durées aberrantes sont signalés/filtrés.
 3. Les heures de bord d'un extrait sont exclues avant de compléter les zéros.
-   Un jour où le réseau entier compte moins de 10 % des emprunts d'un jour médian est jugé
-   manquant : ses heures sont retirées du dataset et ne servent pas de zéros dans les lags.
+   Un jour où le réseau entier compte moins de 5 % des emprunts d'un jour médian est jugé
+   manquant, comme une suite d'au moins 3 heures sous 5 % de leur niveau habituel. Ces heures sont
+   retirées du dataset et ne servent pas de zéros dans les lags.
 4. Les variables calendrier sont cycliques et explicites.
 5. Les lags t-1, t-24 et t-168 sont calculés par station. Toute moyenne glissante commence par
    `shift(1)`, ce qui empêche la cible de l'heure courante d'entrer dans ses propres variables.
@@ -28,12 +29,19 @@ nombre de vélos disponibles dans une heure.
 La baseline utilise la même heure une semaine plus tôt (`lag_168`). Si elle manque, elle se replie
 sur une moyenne station × jour × heure apprise exclusivement sur l'entraînement.
 
+Une seconde référence, plus difficile à battre, est la moyenne de la même heure sur les quatre
+dernières semaines (`mean_4_weeks`).
+
 ## Évaluation
 
 Les heures uniques sont divisées sans mélange aléatoire : 70 % entraînement, 15 % validation,
 15 % test final. Une heure ne peut appartenir à deux jeux. Imputation et encodage sont contenus
 dans un pipeline sklearn ajusté sur l'entraînement. Les modèles comparés sont Random Forest et
 HistGradientBoosting, avec `random_state=42`.
+
+Le modèle retenu est celui qui a la plus faible erreur de validation, jamais de test. Un second
+essai, `scripts/backtest_monthly.py`, réapprend le modèle sur tout le passé puis prévoit le mois
+suivant, pour les douze derniers mois complets, avec les mêmes réglages.
 
 Le MAE et le RMSE sont exprimés en emprunts/heure. Les prédictions négatives sont bornées à zéro
 avant métriques ; les valeurs continues sont conservées dans le rapport, l'UI montrant aussi un

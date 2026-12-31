@@ -35,37 +35,43 @@ Python 3.11 ou supérieur est requis.
 
 ## Pipeline reproductible
 
-Les commandes suivantes font de vrais appels réseau et peuvent prendre du temps. Les limites sont
-explicites pour éviter un téléchargement accidentel des 4,8 millions de lignes.
-
 ```powershell
 python scripts/check_sources.py
-python scripts/fetch_trips.py --max-records 200000 --page-size 5000
+python scripts/fetch_history.py
 python scripts/collect_status.py
 python scripts/build_dataset.py
 python scripts/train_models.py
+python scripts/backtest_monthly.py
 python scripts/predict_example.py
 streamlit run app/streamlit_app.py
 ```
 
-Pour reprendre une extraction, utilisez `--start-index`. SQLite applique un upsert sur `trip_id`,
-donc une tranche relancée ne crée pas de doublons :
+`fetch_history.py` télécharge tout l'historique publié, soit 5,3 millions d'emprunts et environ
+40 Mo. Une relance après une coupure ne redemande que les pages manquantes. Pour un essai rapide :
+`--max-records 200000`.
 
-```powershell
-python scripts/fetch_trips.py --start-index 200000 --max-records 200000
-```
+Les données, les modèles et les métriques ne sont créés que par une exécution réelle. Ils sont
+ignorés par Git. N'utilisez jamais un Joblib reçu d'une source non fiable.
 
-Les fichiers `reports/metrics.json` et `models/*.joblib` ne sont créés qu'après un entraînement
-réel. Ils sont ignorés par Git. N'utilisez jamais un Joblib reçu d'une source non fiable.
+### Résultat sur 19 mois
 
-### Premier résultat reproductible, provisoire
+5 314 840 emprunts, d'avril 2025 à mi-novembre 2026, et dix stations pilotes. Le modèle apprend
+jusqu'au 22 mai 2026 ; le test final va du 18 août au 15 novembre 2026.
 
-Une première exécution sur 200 000 emprunts réels (1er au 23 avril 2025) a retenu 199 788 lignes
-valides. Le 21 avril, quasi absent de la source, est exclu : il reste 5 160 heures-stations. Sur le
-test final (19, 20, 22 et 23 avril), la baseline obtient un MAE de 2,80 emprunts/heure et
-HistGradientBoosting enrichi 2,41, soit 14 % d'erreur en moins. Cette fenêtre est trop courte pour
-une conclusion définitive ; les détails et toutes les variantes figurent dans
-[`docs/feasibility.md`](docs/feasibility.md).
+| Prévision | Erreur moyenne (emprunts/heure) |
+|---|---:|
+| Même heure, semaine précédente | 3,35 |
+| Même heure, moyenne des 4 dernières semaines | 3,09 |
+| HistGradientBoosting, calendrier et météo | 2,68 |
+| HistGradientBoosting, avec les emprunts récents | **2,36** |
+
+Le modèle retenu, le meilleur en validation, fait **30 % d'erreur en moins** que la semaine
+précédente et 23 % en moins que la moyenne de quatre semaines. Réappris chaque mois, il bat les deux
+références sur chacun des douze mois de novembre 2025 à octobre 2026.
+
+Il utilise les emprunts de l'heure précédente, que la source publie avec environ six semaines de
+retard : c'est une évaluation sur le passé, pas encore un service en direct. Les détails figurent
+dans [`docs/feasibility.md`](docs/feasibility.md).
 
 ## Sources et provenance
 
@@ -81,7 +87,7 @@ au-delà des champs nécessaires à l'agrégation.
 ## Ce que produit chaque étape
 
 ```text
-OGC emprunts -> SQLite -> contrôle qualité -> départs station × heure --┐
+OGC emprunts -> Parquet -> contrôle qualité -> départs station × heure --┐
 GBFS -> stations + instantanés ----------------------------------------┤
 Open-Meteo -> météo horaire -------------------------------------------┤
                                                                       v
@@ -89,10 +95,12 @@ Open-Meteo -> météo horaire -------------------------------------------┤
 ```
 
 - `scripts/check_sources.py` : preuve légère de disponibilité et schémas.
-- `scripts/fetch_trips.py` : ingestion paginée, reprenable et dédupliquée.
+- `scripts/fetch_history.py` : historique complet, reprenable et dédupliqué, en Parquet compact.
+- `scripts/fetch_trips.py` : ancienne ingestion d'une petite tranche dans SQLite.
 - `scripts/collect_status.py` : un instantané réel GBFS, jamais un faux historique.
 - `scripts/build_dataset.py` : 10 pilotes configurables, agrégats, météo et rapport qualité.
 - `scripts/train_models.py` : split 70/15/15 temporel, MAE/RMSE global et par station.
+- `scripts/backtest_monthly.py` : essai mois par mois sur les douze derniers mois complets.
 - `app/streamlit_app.py` : carte, exploration, prévision et évaluation avec états vides propres.
 
 ## Choisir les stations
