@@ -44,6 +44,10 @@ class Settings:
         return self.raw_dir / "trips"
 
     @property
+    def reference_dir(self) -> Path:
+        return self.data_dir / "reference"
+
+    @property
     def processed_dir(self) -> Path:
         return self.data_dir / "processed"
 
