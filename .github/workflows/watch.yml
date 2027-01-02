@@ -1,0 +1,33 @@
+name: Watch the collection
+
+on:
+  # When a collection run ends, check that the next one took over.
+  workflow_run:
+    workflows: ["Collect bike availability"]
+    types: [completed]
+  # Started by the collection itself after several missed snapshots, and when they resume.
+  workflow_dispatch:
+  # Safety net only: GitHub may start it hours late.
+  schedule:
+    - cron: "47 * * * *"
+
+permissions:
+  contents: read
+  issues: write
+
+# One group per trigger, so that an urgent check never waits for a slow one.
+concurrency:
+  group: watch-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open or close the alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECHECK: ${{ github.event_name == 'workflow_run' && '45' || '0' }}
+        run: python3 scripts/watch_collection.py --recheck "$RECHECK"
