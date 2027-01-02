@@ -34,6 +34,41 @@ pour voir un résultat.
 - Le modèle est publié seulement s'il bat les **deux** références sur le test final. Sinon, le résultat
   est écrit tel quel et la meilleure référence est publiée.
 
+## Choix fixés avant l'entraînement
+
+Précisions ajoutées le 2 janvier 2027, avec deux heures de relevés et aucun score du modèle sur de vraies
+données. Elles ne changent pas les règles ci-dessus.
+
+- Trois candidats, des gradient boosting de scikit-learn, sont comparés sur la validation seule :
+  `state` (vélos, places, variations récentes, heure et type de jour), `full` (en plus, l'état à la même
+  heure la veille et la position) et `full_large` (les mêmes données, un modèle plus grand).
+- « Vide » et « pleine » sont deux questions séparées : chacune a son candidat et sa décision.
+- Battre une référence veut dire un score de Brier plus bas sur toutes les stations du test. Si
+  l'intervalle à 95 % de l'écart contient zéro, le résultat est présenté comme non concluant.
+- Pour le test final, le modèle et la fréquence passée apprennent sur les mêmes relevés, validation
+  comprise.
+- Les dates sont figées au moment de la validation. Les relevés arrivés ensuite n'entrent pas dans le
+  test.
+- Avec 21 jours, le test final ne dure qu'un peu plus de quatre jours. C'est court : le résultat sera dit
+  provisoire, puis suivi en public sur les jours suivants.
+
+```powershell
+python scripts/train_live.py validation
+python scripts/train_live.py test
+```
+
+La première commande refuse de démarrer avant 21 jours utilisables. Chacune ne s'exécute qu'une fois.
+
+Répétition sur des relevés simulés, dans des dossiers séparés :
+
+```powershell
+python scripts/simulate_live.py --output ../simulation/data
+python scripts/train_live.py validation --snapshots ../simulation/data --reports ../simulation/reports
+python scripts/train_live.py test --snapshots ../simulation/data --reports ../simulation/reports
+```
+
+Les scores simulés vérifient le code. Ils ne disent rien de la qualité sur le vrai réseau.
+
 ## Suivre la collecte
 
 ```powershell
