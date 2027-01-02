@@ -83,83 +83,104 @@ function marker(station) {
   });
 }
 
-function showTime(data) {
-  const taken = new Date(data.collected_at_utc);
-  const age = Math.max(0, Math.round((Date.now() - taken) / 60000));
-  const time = taken.toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const LATE_AFTER = 30; // minutes
+const REFRESH_EVERY = 5 * 60 * 1000;
+
+const map = L.map("map", { zoomControl: false }).setView([50.64, 3.07], 13);
+L.control.zoom({ position: "topright" }).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | Données Ilévia, MEL',
+}).addTo(map);
+
+let view = null;
+let filter = "all";
+
+function showTime() {
+  if (!view) return;
+  const age = Math.max(0, Math.round((Date.now() - view.takenAt) / 60000));
+  const time = new Date(view.takenAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   const old = age >= 60 ? `il y a ${Math.floor(age / 60)} h ${String(age % 60).padStart(2, "0")}` : `il y a ${age} min`;
   byId("when").textContent = `Relevé du ${time}, ${old}`;
+  byId("late").hidden = age <= LATE_AFTER;
 }
 
-function start(data) {
-  const map = L.map("map", { zoomControl: false }).setView([50.64, 3.07], 13);
-  L.control.zoom({ position: "topright" }).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | Données Ilévia, MEL',
-  }).addTo(map);
-
-  const stations = data.stations.map((station) => {
-    const layer = marker(station).bindPopup(() => popup(station), { minWidth: 240 });
-    return { ...station, state: stateOf(station), layer, key: plain(station.name) };
+function listRow(station) {
+  const row = element("li");
+  const button = element("button");
+  button.type = "button";
+  button.append(element("span", station.name));
+  const counts = `${plural(station.bikes, "vélo")} · ${plural(station.docks, "place")}`;
+  button.append(element("span", station.open ? counts : "fermée", "count"));
+  button.addEventListener("click", () => {
+    map.setView([station.lat, station.lon], 16);
+    station.layer.openPopup();
   });
-  const count = (state) => stations.filter((station) => station.state === state).length;
-  byId("n-all").textContent = stations.length;
+  row.append(button);
+  return row;
+}
+
+function refresh() {
+  if (!view) return;
+  const query = plain(byId("search").value.trim());
+  const shown = view.stations.filter((station) => (filter === "all" || station.state === filter) && station.key.includes(query));
+  const visible = new Set(shown);
+  for (const station of view.stations) {
+    if (visible.has(station)) station.layer.addTo(map);
+    else station.layer.remove();
+  }
+  shown.sort((one, two) => one.name.localeCompare(two.name, "fr"));
+  const rows = shown.length ? shown.map(listRow) : [element("li", "Aucune station ne correspond.", "none")];
+  byId("list").replaceChildren(...rows);
+}
+
+function show(next) {
+  const previous = view ? view.stations : [];
+  const opened = previous.find((station) => station.layer.isPopupOpen());
+  for (const station of previous) station.layer.remove();
+  for (const station of next.stations) {
+    station.state = stateOf(station);
+    station.key = plain(station.name);
+    station.layer = marker(station).bindPopup(() => popup(station), { minWidth: 240 });
+  }
+  view = next;
+  const count = (state) => view.stations.filter((station) => station.state === state).length;
+  byId("n-all").textContent = view.stations.length;
   byId("n-empty").textContent = count("empty");
   byId("n-full").textContent = count("full");
-
-  let filter = "all";
-  function refresh() {
-    const query = plain(byId("search").value.trim());
-    const shown = stations.filter((station) => (filter === "all" || station.state === filter) && station.key.includes(query));
-    for (const station of stations) {
-      if (shown.includes(station)) station.layer.addTo(map);
-      else station.layer.remove();
-    }
-    shown.sort((one, two) => one.name.localeCompare(two.name, "fr"));
-    const rows = shown.map((station) => {
-      const row = element("li");
-      const button = element("button");
-      button.type = "button";
-      button.append(element("span", station.name));
-      const counts = `${plural(station.bikes, "vélo")} · ${plural(station.docks, "place")}`;
-      button.append(element("span", station.open ? counts : "fermée", "count"));
-      button.addEventListener("click", () => {
-        map.setView([station.lat, station.lon], 16);
-        station.layer.openPopup();
-      });
-      row.append(button);
-      return row;
-    });
-    byId("list").replaceChildren(...(rows.length ? rows : [element("li", "Aucune station ne correspond.", "none")]));
-  }
-  for (const button of document.querySelectorAll("[data-filter]")) {
-    button.addEventListener("click", () => {
-      filter = button.dataset.filter;
-      for (const other of document.querySelectorAll("[data-filter]")) other.setAttribute("aria-pressed", String(other === button));
-      refresh();
-    });
-  }
-  byId("search").addEventListener("input", refresh);
+  byId("collection").textContent = `Relevés reçus sur 24 heures : ${view.received} sur ${SLOTS_PER_DAY}.`;
+  const scroll = byId("list").scrollTop;
   refresh();
-
-  const collection = data.collection;
-  const days = collection.usable_days.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-  byId("needed").textContent = collection.needed_days;
-  byId("progress").max = collection.needed_days;
-  byId("progress").value = collection.usable_days;
-  byId("collection").textContent = `Jours utilisables : ${days} sur ${collection.needed_days}. Relevés reçus : ${collection.received} sur ${collection.expected} attendus.`;
-  showTime(data);
-  setInterval(() => showTime(data), 60000);
+  byId("list").scrollTop = scroll;
+  const same = opened && view.stations.find((station) => station.id === opened.id);
+  if (same && map.hasLayer(same.layer)) same.layer.openPopup();
 }
 
-fetch("data/live.json", { cache: "no-store" })
-  .then((response) => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  })
-  .then(start)
-  .catch((error) => {
+let stationsPromise = null;
+async function update() {
+  try {
+    stationsPromise ??= fetch("stations.json").then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    });
+    const next = buildView(await loadSnapshots(), await stationsPromise);
+    if (!view || next.takenAt > view.takenAt) show(next);
+  } catch (error) {
     console.error(error);
-    byId("when").textContent = "Les relevés n'ont pas pu être chargés. Réessayez dans quelques minutes.";
+    stationsPromise = view ? stationsPromise : null;
+    if (!view) byId("when").textContent = "Les relevés n'ont pas pu être chargés. Nouvel essai dans cinq minutes.";
+  }
+  showTime();
+}
+
+for (const button of document.querySelectorAll("[data-filter]")) {
+  button.addEventListener("click", () => {
+    filter = button.dataset.filter;
+    for (const other of document.querySelectorAll("[data-filter]")) other.setAttribute("aria-pressed", String(other === button));
+    refresh();
   });
+}
+byId("search").addEventListener("input", refresh);
+update();
+setInterval(update, REFRESH_EVERY);
+setInterval(showTime, 30000);

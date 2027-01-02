@@ -83,7 +83,8 @@ derniers mois. Méthode, tableaux et limites : [`docs/network.md`](docs/network.
 ### En direct, en préparation
 
 Les vélos et les places de toutes les stations sont relevés toutes les dix minutes
-([`docs/live_collection.md`](docs/live_collection.md)). Une carte locale montre leur état réel. La
+([`docs/live_collection.md`](docs/live_collection.md)). La
+[carte en ligne](https://salah-fq.github.io/smart-mobility-ai-vlille/) montre leur état réel. La
 prévision des stations vides ou pleines à une heure sera entraînée après 21 jours de relevés ; les
 références à battre et les règles du test sont déjà fixées dans
 [`docs/live_forecast.md`](docs/live_forecast.md).

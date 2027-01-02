@@ -14,6 +14,7 @@
   <section class="panel" aria-label="État du réseau">
     <h1>Stations V'Lille</h1>
     <p id="when" class="muted">Chargement…</p>
+    <p id="late" class="late" hidden>La collecte a du retard : cet état peut avoir changé.</p>
     <div class="filters" role="group" aria-label="Filtrer les stations">
       <button type="button" data-filter="all" aria-pressed="true"><b id="n-all">–</b><span>toutes</span></button>
       <button type="button" data-filter="empty" aria-pressed="false"><b id="n-empty">–</b><span><i class="key empty">V</i>vides</span></button>
@@ -25,9 +26,9 @@
     <ul id="list"></ul>
     <section class="model" aria-labelledby="model-title">
       <h2 id="model-title">Prévision à une heure : en préparation</h2>
-      <p>La carte montre l'état réel, pas une prévision. Le modèle sera entraîné après <span id="needed">21</span> jours de relevés utilisables.</p>
-      <progress id="progress" max="21" value="0" aria-labelledby="model-title"></progress>
+      <p>La carte montre l'état réel, pas une prévision. Le modèle sera entraîné après 21 jours de relevés utilisables.</p>
       <p id="collection" class="muted"></p>
+      <p><a href="https://github.com/Salah-fq/smart-mobility-ai-vlille">Code et méthode sur GitHub</a></p>
     </section>
   </section>
   <section class="map-area" aria-label="Carte">
@@ -43,6 +44,7 @@
   </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="snapshots.js"></script>
 <script src="map.js"></script>
 </body>
 </html>

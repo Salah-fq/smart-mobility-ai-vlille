@@ -34,13 +34,17 @@ pour voir un résultat.
 - Le modèle est publié seulement s'il bat les **deux** références sur le test final. Sinon, le résultat
   est écrit tel quel et la meilleure référence est publiée.
 
-## Carte locale
+## Suivre la collecte
 
 ```powershell
 python scripts/fetch_live.py
-python scripts/build_live_page.py
-python -m http.server 8765 --directory site
+python scripts/live_report.py
 ```
 
-Puis ouvrir `http://localhost:8765`. La carte montre l'état réel au dernier relevé, **pas encore une
-prévision**.
+## Carte en ligne
+
+<https://salah-fq.github.io/smart-mobility-ai-vlille/>
+
+La page, dans `site/`, lit directement les relevés de la branche `live-data`. Elle se met à jour toutes
+les cinq minutes et signale un relevé vieux de plus de 30 minutes. Elle montre l'état réel, **pas encore
+une prévision**. `scripts/build_stations.py` met à jour le nom et la position des stations.
