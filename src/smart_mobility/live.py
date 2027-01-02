@@ -9,6 +9,7 @@ n'a rien à installer.
 from __future__ import annotations
 
 import json
+import math
 import time
 import urllib.request
 from datetime import UTC, datetime
@@ -17,6 +18,15 @@ from typing import Any
 
 STATUS_URL = "https://media.ilevia.fr/opendata/station_status.json"
 MIN_STATIONS = 200
+
+
+def snapshot_times(start: float, minutes: float, every: float) -> list[float]:
+    """Instants des relevés, calés sur l'horloge (:00, :10, :20…), de ``start`` à la fin prévue."""
+
+    step = every * 60
+    first = math.ceil(start / step)
+    last = math.ceil((start + minutes * 60) / step)
+    return [number * step for number in range(first, last)]
 
 
 def fetch_status(url: str = STATUS_URL, attempts: int = 3) -> dict[str, Any]:
