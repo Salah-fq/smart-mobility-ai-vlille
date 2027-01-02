@@ -9,6 +9,12 @@ présente les données et les limites dans une application Streamlit en françai
 > est un instantané GBFS distinct ; l'extension restera désactivée tant qu'un historique local long
 > et fiable ne sera pas constitué.
 
+[Carte en ligne](https://salah-fq.github.io/smart-mobility-ai-vlille/) ·
+[Tableau de score](https://salah-fq.github.io/smart-mobility-ai-vlille/scores.html) ·
+[Résultats sur 267 stations](docs/network.md)
+
+![Schéma du projet : la chaîne sur l'historique et la chaîne en direct](docs/schema.svg)
+
 ## Démarrage en 5 minutes sous Windows
 
 Depuis PowerShell, à la racine du dépôt :

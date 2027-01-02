@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 590" width="1060" height="590" role="img" aria-labelledby="t d" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Schéma du projet V'Lille</title>
+<desc id="d">Deux chaînes. Historique : sources publiques, nettoyage, modèle, test final. En direct : flux des stations, collecte toutes les dix minutes, relevés publics, puis carte, tableau de score et, plus tard, prévision à une heure. Une alerte surveille les relevés.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#566273"/></marker></defs>
+<rect width="1060" height="590" rx="10" fill="#fff"/>
+<text x="30" y="40" fill="#17202b"><tspan font-size="18" font-weight="700">Sur l&#x27;historique</tspan><tspan dx="12" font-size="15" fill="#566273">Combien d&#x27;emprunts par station et par heure ?</tspan></text>
+<rect x="30" y="58" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="44" y="85" font-size="16" font-weight="600" fill="#17202b">Sources publiques</text>
+<text x="44" y="107" font-size="13.5" fill="#46515f">5,3 millions d&#x27;emprunts</text>
+<text x="44" y="126" font-size="13.5" fill="#46515f">Météo, jours fériés, vacances</text>
+<rect x="290" y="58" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="304" y="85" font-size="16" font-weight="600" fill="#17202b">Nettoyage</text>
+<text x="304" y="107" font-size="13.5" fill="#46515f">Heures locales remises en UTC</text>
+<text x="304" y="126" font-size="13.5" fill="#46515f">Pannes exclues, jamais comblées</text>
+<rect x="550" y="58" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="564" y="85" font-size="16" font-weight="600" fill="#17202b">Modèle</text>
+<text x="564" y="107" font-size="13.5" fill="#46515f">Gradient boosting, 267 stations</text>
+<text x="564" y="126" font-size="13.5" fill="#46515f">Apprend seulement du passé</text>
+<rect x="810" y="58" width="220" height="84" rx="8" fill="#eef7ef" stroke="#008a17" stroke-width="1.5"/>
+<text x="824" y="85" font-size="16" font-weight="600" fill="#17202b">Test final, lancé une fois</text>
+<text x="824" y="107" font-size="13.5" fill="#46515f">24 % d&#x27;erreur en moins</text>
+<text x="824" y="126" font-size="13.5" fill="#46515f">que la semaine précédente</text>
+<path d="M250 100.0H287" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M510 100.0H547" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M770 100.0H807" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="30" y="212" fill="#17202b"><tspan font-size="18" font-weight="700">En direct</tspan><tspan dx="12" font-size="15" fill="#566273">Une station sera-t-elle vide ou pleine dans une heure ?</tspan></text>
+<rect x="810" y="230" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="824" y="257" font-size="16" font-weight="600" fill="#17202b">Carte en ligne</text>
+<text x="824" y="279" font-size="13.5" fill="#46515f">Vélos et places par station,</text>
+<text x="824" y="298" font-size="13.5" fill="#46515f">mise à jour automatique</text>
+<rect x="810" y="334" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="824" y="361" font-size="16" font-weight="600" fill="#17202b">Tableau de score</text>
+<text x="824" y="383" font-size="13.5" fill="#46515f">Méthodes simples notées sur</text>
+<text x="824" y="402" font-size="13.5" fill="#46515f">ce qui est vraiment arrivé</text>
+<rect x="810" y="438" width="220" height="84" rx="8" fill="#fff" stroke="#17202b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="824" y="465" font-size="16" font-weight="600" fill="#17202b">Prévision à une heure</text>
+<text x="824" y="487" font-size="13.5" fill="#46515f">Modèle entraîné après</text>
+<text x="824" y="506" font-size="13.5" fill="#46515f">21 jours de relevés</text>
+<rect x="30" y="334" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="44" y="361" font-size="16" font-weight="600" fill="#17202b">Flux officiel Ilévia</text>
+<text x="44" y="383" font-size="13.5" fill="#46515f">Vélos et places libres,</text>
+<text x="44" y="402" font-size="13.5" fill="#46515f">format ouvert GBFS</text>
+<rect x="290" y="334" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="304" y="361" font-size="16" font-weight="600" fill="#17202b">Collecte en continu</text>
+<text x="304" y="383" font-size="13.5" fill="#46515f">Un relevé toutes les 10 min</text>
+<text x="304" y="402" font-size="13.5" fill="#46515f">Tourne sur GitHub Actions</text>
+<rect x="550" y="334" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="564" y="361" font-size="16" font-weight="600" fill="#17202b">Relevés publics</text>
+<text x="564" y="383" font-size="13.5" fill="#46515f">Un fichier par jour dans la</text>
+<text x="564" y="402" font-size="13.5" fill="#46515f">branche live-data</text>
+<path d="M250 376.0H287" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M510 376.0H547" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M770 376.0H807" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M790 376.0V272.0H807" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M790 376.0V480.0H807" fill="none" stroke="#566273" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="550" y="438" width="220" height="84" rx="8" fill="#f3f5f8" stroke="#17202b" stroke-width="1.5"/>
+<text x="564" y="465" font-size="16" font-weight="600" fill="#17202b">Alerte</text>
+<text x="564" y="487" font-size="13.5" fill="#46515f">Ouvre un ticket GitHub si</text>
+<text x="564" y="506" font-size="13.5" fill="#46515f">les relevés s&#x27;arrêtent</text>
+<path d="M660.0 418V435" fill="none" stroke="#566273" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M30 562h34" stroke="#17202b" stroke-width="1.5"/><text x="72" y="567" font-size="13.5" fill="#46515f">en service</text><path d="M160 562h34" stroke="#17202b" stroke-width="1.5" stroke-dasharray="6 5"/><text x="202" y="567" font-size="13.5" fill="#46515f">à venir</text>
+</svg>
