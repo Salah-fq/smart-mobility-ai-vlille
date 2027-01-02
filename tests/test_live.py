@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from smart_mobility.live import append_snapshot, format_snapshot, parse_line
+from smart_mobility.live import append_snapshot, format_snapshot, parse_line, snapshot_times
 
 
 def payload(count: int) -> dict:
@@ -48,3 +48,13 @@ def test_snapshot_round_trip(tmp_path):
 def test_truncated_answer_is_refused():
     with pytest.raises(ValueError, match="incomplète"):
         format_snapshot(payload(12), datetime.now(UTC))
+
+
+def test_runs_that_follow_each_other_leave_no_gap_and_no_duplicate():
+    start = datetime(2027, 1, 2, 10, 3, tzinfo=UTC).timestamp()
+    first = snapshot_times(start, minutes=300, every=10)
+    assert len(first) == 30
+    assert datetime.fromtimestamp(first[0], UTC).minute == 10
+    # Le lancement suivant démarre quelques secondes après le dernier relevé.
+    second = snapshot_times(first[-1] + 45, minutes=300, every=10)
+    assert second[0] - first[-1] == 600
