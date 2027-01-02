@@ -1,9 +1,9 @@
 # Smart Mobility AI — V'Lille
 
-Prototype académique qui prévoit le **nombre d'emprunts commençant par station et par heure** sur
-8 à 12 stations pilotes V'Lille. Il compare une baseline hebdomadaire, une Random Forest et un
-HistGradientBoosting avec un test chronologique, puis présente les données et les limites dans une
-application Streamlit en français.
+Prototype académique qui prévoit le **nombre d'emprunts commençant par station et par heure**, d'abord
+sur dix stations pilotes V'Lille, puis sur les 267 stations étudiées. Sur les pilotes, il compare une
+baseline hebdomadaire, une Random Forest et un HistGradientBoosting avec un test chronologique, puis
+présente les données et les limites dans une application Streamlit en français.
 
 > Ce projet ne prédit pas encore le nombre de vélos disponibles à +1 h. La disponibilité actuelle
 > est un instantané GBFS distinct ; l'extension restera désactivée tant qu'un historique local long
