@@ -87,7 +87,9 @@ Les vélos et les places de toutes les stations sont relevés toutes les dix min
 [carte en ligne](https://salah-fq.github.io/smart-mobility-ai-vlille/) montre leur état réel. La
 prévision des stations vides ou pleines à une heure sera entraînée après 21 jours de relevés ; les
 références à battre et les règles du test sont déjà fixées dans
-[`docs/live_forecast.md`](docs/live_forecast.md).
+[`docs/live_forecast.md`](docs/live_forecast.md). Le
+[tableau de score](https://salah-fq.github.io/smart-mobility-ai-vlille/scores.html) note déjà ces
+références simples sur ce qui est vraiment arrivé.
 
 ## Sources et provenance
 

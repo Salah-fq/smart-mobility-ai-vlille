@@ -61,7 +61,8 @@ python scripts/score_live.py
 python -m http.server 8123 --bind 127.0.0.1 --directory site
 ```
 
-Puis ouvrir <http://localhost:8123/scores.html>. Une fois publiée, la page sera recalculée à la fin de
+Puis ouvrir <http://localhost:8123/scores.html>. La
+[page en ligne](https://salah-fq.github.io/smart-mobility-ai-vlille/scores.html) est recalculée à la fin de
 chaque lancement de la collecte, environ toutes les cinq heures. Tout l'historique est relu à chaque
 fois : ce sera à revoir après plusieurs mois de relevés.
 
