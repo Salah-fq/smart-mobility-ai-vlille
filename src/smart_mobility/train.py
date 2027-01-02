@@ -128,6 +128,19 @@ def train_and_evaluate(
     }
     prediction_rows = split.test[["station_id", "target_hour_utc", TARGET]].copy()
     prediction_rows["naive_weekly"] = np.clip(test_predictions, 0, None)
+    report["models"]["naive_weekly"]["validation"] = regression_metrics(
+        split.validation[TARGET], naive_weekly_predictions(split.train, split.validation)
+    )
+    if "mean_4_weeks" in frame.columns:
+        four_weeks = split.test["mean_4_weeks"].fillna(prediction_rows["naive_weekly"])
+        prediction_rows["mean_4_weeks"] = four_weeks
+        report["models"]["mean_4_weeks"] = {
+            **regression_metrics(split.test[TARGET], four_weeks.to_numpy()),
+            "mode": "moyenne de la même heure sur les quatre dernières semaines",
+            "by_station": metrics_by_station(
+                split.test["station_id"], split.test[TARGET], four_weeks.to_numpy()
+            ),
+        }
 
     for mode, include_lags in (("calendar", False), ("enriched", True)):
         numeric, categorical = _available_features(frame, include_lags)
@@ -156,7 +169,7 @@ def train_and_evaluate(
                 "trained_at_utc": report["created_at_utc"],
                 "dataset_version": dataset_version,
             }
-            joblib.dump(artifact, models_dir / f"{name}.joblib")
+            joblib.dump(artifact, models_dir / f"{name}.joblib", compress=3)
             report["models"][name] = {
                 **regression_metrics(test_rows[TARGET], test_pred),
                 "validation": regression_metrics(validation_rows[TARGET], validation_pred),

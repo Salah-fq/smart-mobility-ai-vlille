@@ -30,15 +30,9 @@ def parse_hourly_weather(
     if "time" not in hourly:
         raise WeatherError("Réponse Open-Meteo sans hourly.time")
     frame = pd.DataFrame({key: hourly.get(key) for key in ("time", *HOURLY_FIELDS)})
-    frame["target_hour_local"] = pd.to_datetime(frame.pop("time"), errors="coerce")
-    frame["target_hour_local"] = frame["target_hour_local"].dt.tz_localize(
-        settings.timezone,
-        # Open-Meteo renvoie parfois une seule occurrence de 02:00 au passage
-        # d'automne. Sans offset source, on choisit explicitement l'heure standard.
-        ambiguous=False,
-        nonexistent="shift_forward",
-    )
-    frame["target_hour_utc"] = frame["target_hour_local"].dt.tz_convert("UTC")
+    # Heures demandées en UTC : en heure locale, les changements d'heure créent des doublons.
+    frame["target_hour_utc"] = pd.to_datetime(frame.pop("time"), utc=True, errors="coerce")
+    frame["target_hour_local"] = frame["target_hour_utc"].dt.tz_convert(settings.timezone)
     frame["weather_nature"] = nature
     return frame
 
@@ -65,7 +59,7 @@ class WeatherClient:
             "start_date": start_date.isoformat(),
             "end_date": end_date.isoformat(),
             "hourly": ",".join(HOURLY_FIELDS),
-            "timezone": settings.timezone,
+            "timezone": "UTC",
         }
         payload = self._fetch(settings.open_meteo_archive_url, params)
         return parse_hourly_weather(payload, "historique réanalysé"), payload
@@ -75,7 +69,7 @@ class WeatherClient:
             "latitude": settings.lille_latitude,
             "longitude": settings.lille_longitude,
             "hourly": ",".join(HOURLY_FIELDS),
-            "timezone": settings.timezone,
+            "timezone": "UTC",
             "forecast_days": forecast_days,
         }
         payload = self._fetch(settings.open_meteo_forecast_url, params)

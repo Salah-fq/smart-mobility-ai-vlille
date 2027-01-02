@@ -59,28 +59,62 @@ def complete_valid_hours(hourly: pd.DataFrame, station_ids: list[str]) -> pd.Dat
     return completed[["station_id", "target_hour_local", "target_hour_utc", "departures_count"]]
 
 
-def find_missing_days(hourly: pd.DataFrame, min_share: float = 0.10) -> list[pd.Timestamp]:
-    """Repère les jours UTC où le réseau entier n'a presque aucun emprunt enregistré.
+def _local_days(hours_utc: pd.Series) -> pd.Series:
+    """Jour civil à Lille : les pannes de la source suivent les jours locaux."""
+
+    return hours_utc.dt.tz_convert(settings.timezone).dt.tz_localize(None).dt.floor("D")
+
+
+def find_missing_days(hourly: pd.DataFrame, min_share: float = 0.05) -> list[pd.Timestamp]:
+    """Repère les jours locaux où le réseau entier n'a presque aucun emprunt enregistré.
 
     Un jour est jugé manquant si son total est inférieur à ``min_share`` fois la médiane
     des totaux quotidiens. Fournir toutes les stations, pas seulement les pilotes. Le premier
-    et le dernier jour, souvent coupés par l'extraction, ne sont jamais signalés.
+    et le dernier jour, souvent coupés par l'extraction, ne sont jamais signalés. Le seuil laisse
+    passer le 25/12/2025, vrai jour creux à 9 % de la médiane.
     """
 
     if hourly.empty:
         return []
-    days = hourly["target_hour_utc"].dt.floor("D")
-    totals = hourly.groupby(days)["departures_count"].sum()
+    totals = hourly.groupby(_local_days(hourly["target_hour_utc"]))["departures_count"].sum()
     totals = totals.reindex(pd.date_range(totals.index.min(), totals.index.max()), fill_value=0)
     inner = totals.iloc[1:-1]
     return list(inner.index[inner < min_share * totals.median()])
 
 
-def mask_missing_days(hourly: pd.DataFrame, missing_days: list[pd.Timestamp]) -> pd.DataFrame:
+def find_missing_hours(
+    hourly: pd.DataFrame, min_share: float = 0.05, min_usual: int = 50, min_run: int = 3
+) -> list[pd.Timestamp]:
+    """Repère les pannes de quelques heures, en UTC.
+
+    Une heure est suspecte si le réseau compte moins de ``min_share`` de son total habituel pour
+    le même jour de semaine et la même heure, lorsque ce total habituel atteint ``min_usual``.
+    Seules les suites d'au moins ``min_run`` heures suspectes sont retenues.
+    """
+
+    if hourly.empty:
+        return []
+    totals = hourly.groupby("target_hour_utc")["departures_count"].sum()
+    hours = pd.date_range(totals.index.min(), totals.index.max(), freq="h")
+    totals = totals.reindex(hours, fill_value=0)
+    local = hours.tz_convert(settings.timezone)
+    usual = totals.groupby([local.day_of_week, local.hour]).transform("median")
+    suspect = (usual >= min_usual) & (totals < min_share * usual)
+    run = (suspect != suspect.shift()).cumsum()
+    long_enough = suspect.groupby(run).transform("size") >= min_run
+    return list(totals.index[suspect & long_enough])
+
+
+def mask_missing(
+    hourly: pd.DataFrame,
+    missing_days: list[pd.Timestamp],
+    missing_hours: list[pd.Timestamp] | None = None,
+) -> pd.DataFrame:
     """Remplace la cible par une valeur manquante : l'absence de données n'est pas un zéro."""
 
     result = hourly.copy()
-    missing = result["target_hour_utc"].dt.floor("D").isin(missing_days)
+    missing = _local_days(result["target_hour_utc"]).isin(missing_days)
+    missing |= result["target_hour_utc"].isin(missing_hours or [])
     result["departures_count"] = result["departures_count"].astype(float).mask(missing)
     return result
 
@@ -134,6 +168,9 @@ def add_lag_features(frame: pd.DataFrame) -> pd.DataFrame:
     result["rolling_mean_168"] = grouped.transform(
         lambda values: values.shift(1).rolling(168, min_periods=24).mean()
     )
+    # Référence simple plus solide que t-168 seul : même heure, quatre dernières semaines.
+    same_hour = [grouped.shift(168 * week) for week in range(1, 5)]
+    result["mean_4_weeks"] = pd.concat(same_hour, axis=1).mean(axis=1)
     return result
 
 

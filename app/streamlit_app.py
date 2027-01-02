@@ -109,7 +109,7 @@ with tabs[0]:
     )
     if dataset.empty:
         st.warning(
-            "Aucun dataset réel traité n'est présent. Lancez successivement `fetch_trips.py`, "
+            "Aucun dataset réel traité n'est présent. Lancez successivement `fetch_history.py`, "
             "`collect_status.py`, `build_dataset.py` puis `train_models.py`. Aucun chiffre fictif n'est affiché."
         )
     else:

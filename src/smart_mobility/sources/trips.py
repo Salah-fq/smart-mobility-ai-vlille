@@ -34,6 +34,22 @@ class TripsError(RuntimeError):
     """Erreur de schéma ou de pagination des emprunts."""
 
 
+def parse_source_time(values: pd.Series) -> pd.Series:
+    """Convertit les heures de la source en UTC.
+
+    La source écrit un suffixe ``Z`` (UTC), mais ses heures sont celles de Lille : aucun emprunt
+    entre 2 h et 3 h le 29/03/2026, heure supprimée par le passage à l'heure d'été, et une pointe
+    du matin à 8 h en juillet comme en novembre. Le suffixe est donc ignoré.
+    """
+
+    local = pd.to_datetime(values, utc=True, errors="coerce").dt.tz_localize(None)
+    # L'heure doublée du passage à l'heure d'hiver est rattachée à sa première occurrence.
+    first = pd.Series(True, index=local.index).to_numpy()
+    return local.dt.tz_localize(
+        settings.timezone, ambiguous=first, nonexistent="shift_forward"
+    ).dt.tz_convert("UTC")
+
+
 def normalize_features(features: list[dict[str, Any]]) -> pd.DataFrame:
     """Normalise les propriétés OGC et rejette les lignes inutilisables."""
 
@@ -53,8 +69,8 @@ def normalize_features(features: list[dict[str, Any]]) -> pd.DataFrame:
     required = {"date_heure_debut", "id_station_depart"}
     if missing := required - set(frame.columns):
         raise TripsError(f"Champs obligatoires absents: {sorted(missing)}")
-    frame["started_at_utc"] = pd.to_datetime(frame["date_heure_debut"], utc=True, errors="coerce")
-    frame["ended_at_utc"] = pd.to_datetime(frame["date_heure_arrivee"], utc=True, errors="coerce")
+    frame["started_at_utc"] = parse_source_time(frame["date_heure_debut"])
+    frame["ended_at_utc"] = parse_source_time(frame["date_heure_arrivee"])
     frame["start_station_id"] = frame["id_station_depart"].astype("Int64").astype("string")
     frame["end_station_id"] = frame["id_station_arrivee"].astype("Int64").astype("string")
     frame["duration_minutes"] = (

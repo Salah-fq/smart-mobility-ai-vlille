@@ -4,9 +4,13 @@
 - La dernière observation testée ne garantit pas que toutes les lignes aient été publiées dans
   l'ordre ou sans retard.
 - Le remplissage des zéros suppose une extraction contiguë et retire les heures de bord.
-- Le 21/04/2025 (lundi de Pâques) est quasi absent de la source : l'API annonçait 19 emprunts le
-  29/12/2026, contre 8 175 le lundi précédent. La cause est inconnue ; le jour est exclu. Le seuil
-  de 10 % ne détecte ni une panne de quelques heures, ni une panne limitée à une station.
+- Les emprunts sont publiés avec environ six semaines de retard. Le modèle enrichi, qui utilise
+  l'heure précédente, ne peut donc pas servir en direct avec cette seule source.
+- Les dix stations sont celles choisies sur avril 2025, parmi les plus actives. Le résultat ne vaut
+  pas pour tout le réseau.
+- Sept jours sont quasi absents de la source et exclus : 21/04, 02/05, 21/07, 15/08, 29/08 et
+  30/08/2025, puis 20/10/2026. Deux pannes de quelques heures le sont aussi, le 11/07/2025 et le
+  15/09/2026. La cause est inconnue. Une panne limitée à une station n'est pas détectée.
 - Les résultats issus d'une petite tranche ne doivent pas être présentés comme définitifs.
 - La disponibilité GBFS n'a pas encore d'historique local suffisant pour un modèle à +1 h.
 - Les modèles ne connaissent ni événements, ni vacances scolaires, ni pannes planifiées.
