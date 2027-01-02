@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V'Lille : tableau de score</title>
+<meta name="description" content="Prévoir à une heure les stations V'Lille vides ou pleines : chaque méthode est notée sur ce qui est arrivé.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scores.css">
+</head>
+<body class="scores">
+<main>
+  <nav><a href="./">Carte des stations</a> <a href="https://github.com/Salah-fq/smart-mobility-ai-vlille">Code et méthode sur GitHub</a></nav>
+  <h1>Tableau de score</h1>
+  <p class="lead">Une station sera-t-elle vide ou pleine dans une heure ? Chaque méthode est notée sur ce qui est vraiment arrivé.</p>
+  <p id="message" class="muted" role="status">Chargement…</p>
+  <div id="board" hidden>
+    <section class="progress" aria-labelledby="progress-title">
+      <h2 id="progress-title"></h2>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <p id="progress-text" class="muted"></p>
+    </section>
+    <p id="period"></p>
+    <div id="targets" class="targets"></div>
+    <section class="how">
+      <h2>Comment lire ces chiffres</h2>
+      <dl>
+        <dt>Erreur pour 1 000 prévisions</dt>
+        <dd>Plus c'est bas, mieux c'est. Une méthode qui répond oui ou non y perd un point par erreur. Une méthode qui annonce une probabilité perd un point entier si elle était sûre et avait tort, une fraction si elle hésitait (score de Brier × 1 000).</dd>
+        <dt>Rien ne change</dt>
+        <dd>Une station vide le reste, les autres ne se vident pas. Cette méthode a souvent raison, mais elle ne voit jamais venir une station qui se vide.</dd>
+        <dt>Fréquence passée</dt>
+        <dd>« Quand il restait deux vélos, combien de fois la station était-elle vide une heure après ? » Chaque jour est noté avec les seuls relevés des jours précédents.</dd>
+        <dt>Entre −… et −… %</dt>
+        <dd>Marge d'incertitude à 95 % de l'écart avec « Rien ne change », donnée à partir de sept jours notés.</dd>
+        <dt>Modèle</dt>
+        <dd>Il sera entraîné après 21 jours utilisables, et publié seulement s'il bat les deux autres méthodes sur un test final.</dd>
+      </dl>
+      <p class="muted">Les deux méthodes simples sont recalculées après coup, sans utiliser l'avenir. Un relevé manquant ou une station fermée ne donne aucune prévision.</p>
+    </section>
+    <details>
+      <summary>Résultats jour par jour</summary>
+      <div class="scroll"><table id="days"></table></div>
+    </details>
+    <p id="updated" class="muted"></p>
+  </div>
+</main>
+<script src="scores.js"></script>
+</body>
+</html>

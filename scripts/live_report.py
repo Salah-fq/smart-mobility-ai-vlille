@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 
-import pandas as pd
-
 from smart_mobility.availability import (
     TARGETS,
     brier,
@@ -15,10 +13,7 @@ from smart_mobility.availability import (
     read_snapshots,
 )
 from smart_mobility.config import settings
-
-# Début de la collecte en continu ; avant, GitHub ne lançait qu'un relevé toutes les 4 à 11 h.
-CONTINUOUS_SINCE = pd.Timestamp("2027-01-02T10:00Z")
-NEEDED_DAYS = 21
+from smart_mobility.scoreboard import CONTINUOUS_SINCE, NEEDED_DAYS
 
 
 def main() -> None:

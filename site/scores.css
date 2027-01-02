@@ -1,0 +1,40 @@
+.scores { --no-change: #6a4ce2; --past-rate: #008a17; }
+.scores main { display: block; height: auto; max-width: 1040px; margin: 0 auto; padding: 24px 20px 48px; }
+.scores nav { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 26px; font-size: .95rem; }
+.scores h1 { font-size: 2rem; }
+.scores h2 { font-size: 1.15rem; }
+.lead { max-width: 62ch; margin: 8px 0 22px; font-size: 1.1rem; }
+.progress { padding: 16px 18px; background: var(--wash); border-radius: 8px; }
+.bar { height: 8px; margin: 10px 0 8px; background: #d3d9e1; border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; min-width: 3px; background: var(--ink); }
+#period { margin: 24px 0 14px; }
+.targets { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.target > p { margin: 8px 0 0; }
+.target h3 { margin: 22px 0 2px; font-size: .95rem; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 8px; text-align: right; vertical-align: bottom; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { padding-left: 0; text-align: left; }
+thead th { font-size: .85rem; font-weight: 500; color: var(--muted); }
+tbody th { font-weight: 500; white-space: nowrap; }
+td b { font-size: 1.2rem; }
+td small { display: block; color: var(--muted); font-size: .8rem; }
+.swatch { display: inline-block; width: 14px; height: 4px; margin-right: 8px; vertical-align: middle; border-radius: 2px; }
+.swatch.no_change { background: var(--no-change); } .swatch.past_rate { background: var(--past-rate); } .swatch.model { background: #c3cad3; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font: 12px system-ui, "Segoe UI", sans-serif; }
+.chart .grid { stroke: var(--line); } .chart .cross { stroke: var(--muted); }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.chart .no_change { stroke: var(--no-change); } .chart .past_rate { stroke: var(--past-rate); }
+.chart circle.no_change { fill: var(--no-change); } .chart circle.past_rate { fill: var(--past-rate); }
+.tip { position: absolute; top: 0; padding: 8px 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; font-size: .85rem; pointer-events: none; white-space: nowrap; }
+.tip p { margin: 0; }
+.how { margin-top: 36px; }
+dl { display: grid; grid-template-columns: 190px 1fr; gap: 10px 20px; margin: 12px 0; }
+dt { font-weight: 600; } dd { margin: 0; max-width: 68ch; }
+details { margin: 26px 0 18px; } summary { cursor: pointer; font-weight: 600; }
+.scroll { overflow-x: auto; } #days { min-width: 620px; margin-top: 8px; font-size: .92rem; }
+@media (max-width: 760px) {
+  .targets { grid-template-columns: 1fr; gap: 30px; }
+  dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 10px; }
+}

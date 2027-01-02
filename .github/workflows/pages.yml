@@ -1,9 +1,19 @@
-name: Publish the live map
+name: Publish the live map and scoreboard
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+      - "scripts/fetch_live.py"
+      - "scripts/score_live.py"
+      - "src/smart_mobility/availability.py"
+      - "src/smart_mobility/scoreboard.py"
+  # Scores are refreshed when a collection run ends, about every five hours.
+  workflow_run:
+    workflows: ["Collect bike availability"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +34,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # If scoring fails, nothing is deployed and the previous site stays online.
+      - name: Score the simple methods
+        env:
+          PYTHONPATH: src
+        run: |
+          pip install --quiet "numpy>=1.26" "pandas>=2.2" "requests>=2.32"
+          python scripts/fetch_live.py
+          python scripts/score_live.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -21,6 +21,8 @@ reports/*
 *.sqlite-shm
 *.sqlite-wal
 *.egg-info/
+# Recalculé à chaque mise en ligne
+site/scores.json
 .chart-data-*/
 # Supports de présentation : lourds et hors du code
 BikeAhead_Pitch/

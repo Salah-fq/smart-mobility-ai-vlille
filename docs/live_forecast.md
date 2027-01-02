@@ -41,6 +41,30 @@ python scripts/fetch_live.py
 python scripts/live_report.py
 ```
 
+## Tableau de score
+
+`scripts/score_live.py` note les deux références sur tous les relevés reçus et écrit
+`site/scores.json`, lu par la page `site/scores.html`.
+
+- Chaque jour UTC est noté séparément. Pour ce jour, la fréquence passée n'apprend que sur des
+  résultats connus avant minuit, et seulement après un premier jour complet.
+- Dès qu'elle existe, les deux méthodes sont comparées sur les mêmes jours.
+- L'intervalle à 95 % rééchantillonne des jours entiers, à partir de sept jours notés.
+- Les références sont recalculées après coup. Un futur modèle devra, lui, enregistrer ses prévisions
+  avant de connaître le résultat.
+- Voir ces scores ne change pas les règles ci-dessus : les deux références sont déjà fixées, et aucun
+  score du modèle n'est montré avant son test final.
+
+```powershell
+python scripts/fetch_live.py
+python scripts/score_live.py
+python -m http.server 8123 --bind 127.0.0.1 --directory site
+```
+
+Puis ouvrir <http://localhost:8123/scores.html>. Une fois publiée, la page sera recalculée à la fin de
+chaque lancement de la collecte, environ toutes les cinq heures. Tout l'historique est relu à chaque
+fois : ce sera à revoir après plusieurs mois de relevés.
+
 ## Carte en ligne
 
 <https://salah-fq.github.io/smart-mobility-ai-vlille/>
