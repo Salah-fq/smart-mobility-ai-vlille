@@ -89,6 +89,13 @@ prévision des stations vides ou pleines à une heure sera entraînée après 21
 références à battre et les règles du test sont déjà fixées dans
 [`docs/live_forecast.md`](docs/live_forecast.md).
 
+### En direct, en préparation
+
+Les vélos et les places de toutes les stations sont relevés toutes les dix minutes
+([`docs/live_collection.md`](docs/live_collection.md)). La
+[carte en ligne](https://salah-fq.github.io/smart-mobility-ai-vlille/) montre leur état réel, pas encore
+une prévision.
+
 ## Sources et provenance
 
 - Emprunts historiques : [data.gouv.fr — Emprunts V'Lille](https://www.data.gouv.fr/datasets/ilevia-emprunts-vlille), ressource OGC API Features MEL.
