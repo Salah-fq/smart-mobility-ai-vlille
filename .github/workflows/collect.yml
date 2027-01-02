@@ -38,10 +38,13 @@ jobs:
             git -C live remote add origin "$REPO_URL"
           fi
       - name: Take a snapshot every ten minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           git -C live config user.name "github-actions[bot]"
           git -C live config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 code/scripts/collect_live.py --output live/status --minutes 300 --every 10 --push
+          python3 code/scripts/collect_live.py --output live/status --minutes 300 --every 10 --push --watch watch.yml
       # Skipped after a failure, so that a broken run cannot restart itself in a loop.
       - name: Start the next run
         env:
