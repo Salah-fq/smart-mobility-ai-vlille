@@ -67,6 +67,13 @@ HistGradientBoosting enrichi 2,41, soit 14 % d'erreur en moins. Cette fenêtre e
 une conclusion définitive ; les détails et toutes les variantes figurent dans
 [`docs/feasibility.md`](docs/feasibility.md).
 
+### En direct, en préparation
+
+Les vélos et les places de toutes les stations sont relevés toutes les dix minutes
+([`docs/live_collection.md`](docs/live_collection.md)). La
+[carte en ligne](https://salah-fq.github.io/smart-mobility-ai-vlille/) montre leur état réel, pas encore
+une prévision.
+
 ## Sources et provenance
 
 - Emprunts historiques : [data.gouv.fr — Emprunts V'Lille](https://www.data.gouv.fr/datasets/ilevia-emprunts-vlille), ressource OGC API Features MEL.
