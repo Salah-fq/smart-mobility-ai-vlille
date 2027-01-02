@@ -13,7 +13,8 @@
   15/09/2026. La cause est inconnue. Une panne limitée à une station n'est pas détectée.
 - Les résultats issus d'une petite tranche ne doivent pas être présentés comme définitifs.
 - La disponibilité GBFS n'a pas encore d'historique local suffisant pour un modèle à +1 h.
-- Les modèles ne connaissent ni événements, ni vacances scolaires, ni pannes planifiées.
+- Aucun modèle ne connaît les événements ni les pannes planifiées. Seul celui de toutes les stations
+  connaît les vacances scolaires et les jours fériés ([détails](network.md)).
 - Le chargement Joblib est réservé aux artefacts locaux du dossier `models/` car ce format peut
   exécuter du code lors du chargement.
 - Le prototype ne fournit aucune garantie de service ou de précision et n'est pas affilié aux
