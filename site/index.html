@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V'Lille : stations vides et pleines</title>
+<meta name="description" content="État réel des stations V'Lille, relevé toutes les dix minutes.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="panel" aria-label="État du réseau">
+    <h1>Stations V'Lille</h1>
+    <p id="when" class="muted">Chargement…</p>
+    <div class="filters" role="group" aria-label="Filtrer les stations">
+      <button type="button" data-filter="all" aria-pressed="true"><b id="n-all">–</b><span>toutes</span></button>
+      <button type="button" data-filter="empty" aria-pressed="false"><b id="n-empty">–</b><span><i class="key empty">V</i>vides</span></button>
+      <button type="button" data-filter="full" aria-pressed="false"><b id="n-full">–</b><span><i class="key full">P</i>pleines</span></button>
+    </div>
+    <label class="search">Chercher une station
+      <input id="search" type="search" autocomplete="off" placeholder="Gare Lille Flandres">
+    </label>
+    <ul id="list"></ul>
+    <section class="model" aria-labelledby="model-title">
+      <h2 id="model-title">Prévision à une heure : en préparation</h2>
+      <p>La carte montre l'état réel, pas une prévision. Le modèle sera entraîné après <span id="needed">21</span> jours de relevés utilisables.</p>
+      <progress id="progress" max="21" value="0" aria-labelledby="model-title"></progress>
+      <p id="collection" class="muted"></p>
+    </section>
+  </section>
+  <section class="map-area" aria-label="Carte">
+    <div id="map"></div>
+    <div class="legend">
+      <span><i class="key empty">V</i>vide</span>
+      <span><i class="dot low"></i>1 ou 2 vélos</span>
+      <span><i class="dot ok"></i>disponible</span>
+      <span><i class="dot high"></i>1 ou 2 places</span>
+      <span><i class="key full">P</i>pleine</span>
+      <span><i class="dot closed"></i>fermée</span>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="map.js"></script>
+</body>
+</html>

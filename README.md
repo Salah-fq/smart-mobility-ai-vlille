@@ -80,6 +80,14 @@ Sur le même test final, il fait **24 % d'erreur en moins** que la semaine préc
 que la moyenne de quatre semaines. Réappris chaque mois, il bat les deux références sur les douze
 derniers mois. Méthode, tableaux et limites : [`docs/network.md`](docs/network.md).
 
+### En direct, en préparation
+
+Les vélos et les places de toutes les stations sont relevés toutes les dix minutes
+([`docs/live_collection.md`](docs/live_collection.md)). Une carte locale montre leur état réel. La
+prévision des stations vides ou pleines à une heure sera entraînée après 21 jours de relevés ; les
+références à battre et les règles du test sont déjà fixées dans
+[`docs/live_forecast.md`](docs/live_forecast.md).
+
 ## Sources et provenance
 
 - Emprunts historiques : [data.gouv.fr — Emprunts V'Lille](https://www.data.gouv.fr/datasets/ilevia-emprunts-vlille), ressource OGC API Features MEL.

@@ -25,3 +25,6 @@ reports/*
 # Supports de présentation : lourds et hors du code
 BikeAhead_Pitch/
 
+
+# Données de la carte, régénérées par scripts/build_live_page.py
+site/data/
